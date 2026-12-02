@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Attendance | Maple Grove School</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span>Maple Grove <small>School workspace</small></span>
+    </a>
+    <a class="header-link" href="#latest">Saved attendance</a>
+    <span class="teacher">Teacher workspace</span>
+  </header>
+  <main id="main">
+    <div class="intro">
+      <p class="eyebrow">Teacher desk / Class register</p>
+      <h1>Class attendance</h1>
+      <p>Scan a paper register or fill in attendance yourself.</p>
+    </div>
+    <dl class="context">
+      <div><dt>Class</dt><dd id="class-name">Loading…</dd></div>
+      <div><dt>Session date</dt><dd id="session-date">Loading…</dd></div>
+      <div><dt>Roster</dt><dd id="student-count">Loading…</dd></div>
+    </dl>
+    <p id="notice" class="notice">Fictional school data only. Choose a sample register to try this workflow.</p>
+    <section class="workflow" aria-label="Attendance workflow">
+      <section class="panel capture" aria-labelledby="capture-title">
+        <div class="section-title"><h2 id="capture-title">Register source</h2></div>
+        <p class="muted">Use a clear photo with the entire paper register, class and date visible.</p>
+        <div id="photo-stage" class="photo-stage">
+          <div id="photo-placeholder" class="photo-placeholder">
+            <label class="upload-label" for="register">Choose a register photo</label>
+            <small>JPG or PNG · up to 4 MB</small>
+          </div>
+          <img id="photo" alt="Selected paper attendance register" hidden>
+          <section id="sample-preview" class="sample-paper" aria-label="Fictional register" hidden>
+            <p>MAPLE GROVE SCHOOL</p>
+            <h3>Daily register</h3>
+            <p id="sample-context"></p>
+            <ul id="sample-rows"></ul>
+          </section>
+        </div>
+        <input id="register" type="file" accept="image/jpeg,image/png" aria-label="Choose register photo" disabled>
+        <label id="ai-consent-row" class="ai-consent" hidden>
+          <input id="ai-consent" type="checkbox">
+          I understand this photo will be sent to OpenAI for attendance analysis.
+        </label>
+        <div class="capture-actions">
+          <button id="extract" class="primary" type="button" disabled>Analyze photo</button>
+          <button id="manual" class="secondary" type="button" disabled>Enter manually</button>
+          <button id="sample" class="secondary" type="button" disabled>Use sample register</button>
+        </div>
+        <p id="source" class="hint">Paper registers only. Use fictional data in this demo.</p>
+      </section>
+      <section class="panel review" aria-labelledby="review-title">
+        <div class="section-title"><h2 id="review-title">Review attendance</h2></div>
+        <p class="muted">Compare every row with the register before confirming.</p>
+        <form id="review-form">
+          <p id="empty" class="empty">Analyze a photo or enter attendance manually to start reviewing the class.</p>
+          <fieldset id="review-fields" hidden>
+            <legend class="sr-only">Student attendance statuses</legend>
+            <div class="row row-labels" aria-hidden="true"><span>Student</span><span>Status</span></div>
+            <div id="review-rows"></div>
+            <label class="ack"><input id="reviewed" type="checkbox" required> I checked each status against the register.</label>
+          </fieldset>
+          <div class="review-actions">
+            <p id="review-count" class="hint" aria-live="polite"></p>
+            <button id="save" class="primary" type="submit" disabled>Confirm and save</button>
+          </div>
+        </form>
+      </section>
+    </section>
+    <p id="feedback" role="status" aria-live="polite"></p>
+    <section id="latest" class="panel latest" aria-labelledby="latest-title">
+      <div class="section-title"><h2 id="latest-title">Saved attendance</h2><p class="hint">Current session</p></div>
+      <p id="saved-empty" class="muted">Checking for saved attendance…</p>
+      <ul id="saved-rows" hidden></ul>
+    </section>
+  </main>
+</body>
+</html>
