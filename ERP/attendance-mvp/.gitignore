@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.local/
+.env
+.env.*
+*.sqlite3
+*.sqlite3-*
