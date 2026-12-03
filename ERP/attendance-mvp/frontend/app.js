@@ -5,7 +5,7 @@ const ui = Object.fromEntries([
   "class-name", "session-date", "student-count", "notice", "photo-placeholder",
   "photo", "sample-preview", "sample-context", "sample-rows", "register", "extract",
   "sample", "manual", "source", "review-form", "empty", "review-fields", "review-rows",
-  "review-count", "reviewed", "ai-consent-row", "ai-consent", "save", "feedback", "saved-empty", "saved-rows",
+  "review-count", "mark-present", "reviewed", "ai-consent-row", "ai-consent", "save", "feedback", "saved-empty", "saved-rows",
 ].map((id) => [id, $(id)]));
 
 const state = { config: null, file: null, photoUrl: null, draft: null, busy: false };
@@ -57,6 +57,7 @@ function syncControls() {
   const selects = draftInputs();
   const count = selects.filter((control) => control.value !== "").length;
   ui["review-count"].textContent = selects.length ? count + " of " + selects.length + " statuses selected" : "";
+  ui["mark-present"].disabled = state.busy || count === selects.length;
   ui.save.disabled = state.busy || !state.draft || !selects.length || count !== selects.length || !ui.reviewed.checked;
   ui.extract.disabled = state.busy || !state.config?.ocrAvailable || !state.file
     || (state.config?.ocrMode === "cloud" && !ui["ai-consent"].checked);
@@ -186,10 +187,18 @@ ui.manual.addEventListener("click", () => run("Opening the class roster…", asy
   feedback("Choose or correct each student’s status before saving.");
 }));
 
-ui["review-rows"].addEventListener("change", () => {
+function reviewChanged() {
   ui.reviewed.checked = false;
   syncControls();
+}
+
+ui["mark-present"].addEventListener("click", () => {
+  for (const control of draftInputs().filter((input) => input.value === "")) {
+    control.value = "Present";
+  }
+  reviewChanged();
 });
+ui["review-rows"].addEventListener("change", reviewChanged);
 ui.reviewed.addEventListener("change", syncControls);
 
 ui["review-form"].addEventListener("submit", (event) => {

@@ -1,35 +1,46 @@
-# Maple Grove · AI-assisted attendance
+# Maple Grove attendance MVP
 
-Local teacher portal for reviewing paper-register attendance before saving it. It uses a fictional school, class and roster. See [Production plan](PRODUCTION-PLAN.md) for migration, WhatsApp rollout and capacity planning and [Security review](SECURITY.md) for approval gates.
+A teacher attendance prototype with a photo-to-draft review flow and manual editing. It uses fictional students.
 
-## Production stack decision
+## Start the migrated app locally
 
-The selected target is Next.js App Router on Node.js LTS, FastAPI on Python 3.12, and managed PostgreSQL 18. The current folder is still the earlier vanilla-JavaScript/Python/SQLite demo; the migration has not been implemented. Do not use real student data until authentication, school-scoped authorization, private image handling, operations, school approval and the release gates are complete.
+Requirements are Docker Desktop and Node.js 24 or newer.
 
-## Start on Windows
+In PowerShell, from this folder, start PostgreSQL and FastAPI:
 
-Run `./Start-Local.ps1` from PowerShell in this project folder and keep the terminal open. Then open http://127.0.0.1:8787/. You can also run `python -B backend/server.py` directly. The server listens on loopback only. Use Python 3 with SQLite support. The frontend source lives in `frontend/` and the API in `backend/`.
+```powershell
+docker compose up -d --build --wait
+```
 
-## Try the demo
+In a second PowerShell window:
 
-1. Choose a JPG or PNG, such as [Sample-Register.png](Sample-Register.png), and select **Analyze photo**. The local server detects Tesseract on PATH. The supported printed format shows the class, date, exact roster names, and explicit P, A, or L marks.
-2. For direct entry or corrections, choose **Enter manually** or **Edit saved attendance**. For a demo without image analysis, choose **Use sample register**.
-3. Review the proposed attendance and correct any marks. Unclear OCR results stay blank. Confirm to save the register, then check **Saved attendance**.
+```powershell
+Set-Location frontend
+npm install
+npm run build
+npm run start -- --port 3000
+```
 
-## AI image analysis
+Open http://127.0.0.1:3000. The landing page links to the teacher workspace at /attendance. The web app proxies /api requests to FastAPI. PostgreSQL is available only on the private Compose network. The API publishes on loopback port 8787.
 
-Start with `./Start-AI.ps1` in PowerShell to run cloud AI mode. The script asks for an API key using hidden input and keeps it only in the server process while it runs. Never paste an API key into chat or commit it into this project. The AI returns suggested marks for the fixed demo roster. Every status must still be reviewed before saving.
+To stop the web app, press Ctrl+C in its PowerShell window. Stop the API and database with docker compose down from the project folder. This keeps the local PostgreSQL volume.
 
-When using a provider account or API key, ask a parent or guardian to help set it up. Before selecting Analyze photo, check the disclosure. It sends the uploaded photo to OpenAI. Use only synthetic registers unless your school has approved its handling of real student records.
+## Current implementation
 
-Local OCR mode remains available with `./Start-Local.ps1`. It keeps the photo on this computer and works best with printed registers. Manual entry works in either mode.
+- Web: Next.js App Router, React, TypeScript, Node.js.
+- API and OCR: FastAPI with Python 3.12, Pillow image validation, and Tesseract local OCR.
+- Database: PostgreSQL 18, with versioned SQL startup migrations.
+- Attendance: JPG/PNG upload, draft creation, editable attendance statuses, manual entry, teacher confirmation, and session persistence.
+- Styling: Maple Grove palette with responsive landing and attendance pages.
 
-## Optional vision extraction
+The legacy static and SQLite demo remains in frontend/index.html, frontend/app.js, and backend/server.py for reference. The production app uses frontend/app and backend/app.py.
 
-The script sets `ATTENDANCE_ALLOW_VISION=1` for the server. Test with [Sample-Register.png](Sample-Register.png) and compare every proposed mark against that fictional source.
+## Demo boundaries
 
-## Project state
+The API currently serves one fictional class roster through browser session cookies. It does not yet include school accounts, teacher authentication, tenant membership, per-class permissions, private object storage, or a durable extraction queue. Keep the app local and use synthetic records. The PostgreSQL service is a local Compose database, not a managed production database.
 
-The local demo prioritizes the upload, review and confirmation interaction for one roster. WhatsApp Cloud API staging setup and an authenticated, multi-school deployment are separate production milestones described in the plan.
+Cloud vision stays disabled unless ATTENDANCE_ALLOW_VISION=1 and OPENAI_API_KEY are set for the API. In cloud mode, a teacher must acknowledge the upload notice and review each proposed mark before confirmation. Live provider accuracy has not been verified.
 
+## Production readiness
 
+The selected target stack is now running locally. Real school deployment still needs OIDC identity, school and class authorization, private image storage with approved retention, durable background jobs, managed hosting, security and accessibility review, backup and restore evidence, and school approval. See PRODUCTION-PLAN.md and SECURITY.md.

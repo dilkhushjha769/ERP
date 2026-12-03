@@ -12,9 +12,20 @@ A teacher selects an assigned class and date, sends a photo of a completed paper
 | Production implementation | Engineering founder | Secure auth, scoped writes, retryable worker, audit trail, restore exercise, operational runbook |
 | Release approval | Both founders and school sponsor | QA approves technical gate; founders and school sponsor approve live data and support ownership |
 
+## Current implementation status (2026-12-03)
+
+The local migration has been implemented and is running at `http://127.0.0.1:3000` with the API at `http://127.0.0.1:8787`. The production target below is the selected architecture; this local Compose stack is an MVP/demo implementation and is not approved for real student data.
+
+- Web: Next.js App Router, TypeScript, React, Node.js runtime. The landing page is `/`; the teacher workflow is `/attendance`.
+- API: FastAPI in a separate Python container, with the same-origin Next.js API proxy.
+- Database: PostgreSQL 18 in Docker Compose with a persisted local volume and startup SQL migration.
+- Workflow: sample, manual, and photo drafts; teacher review and explicit confirmation; saved attendance in Postgres. Photo analysis can use local OCR; cloud vision is off by default.
+- Validation already completed by the assigned agents: frontend production build/type validation; backend container readiness and synthetic-data checks for schema startup, draft flow, session isolation, stale draft conflicts, concurrent confirmation, and retry behavior. Independent security/UX review is pending.
+- Known release gap: demo uses one fictional roster and browser session tokens, without school identity, multi-tenant access controls, or production hosting. Use fictional data only.
+
 ## Target production stack (selected 2026-12-03)
 
-The requested production target is Next.js on Node.js, FastAPI, and PostgreSQL. This is an architecture decision, not a claim that the current demo has already migrated or is ready for student records.
+The selected production target is Next.js on Node.js, FastAPI, and PostgreSQL. Production services and controls below remain future work unless marked implemented in the status section above.
 
 - **Web and backend-for-frontend:** Next.js App Router with TypeScript and React, running on the Node.js LTS runtime. Browser code talks only to same-origin Next.js routes; it never receives database credentials or calls PostgreSQL directly.
 - **API and workers:** FastAPI on Python 3.12, packaged as a separate service. The API owns authorization, business rules, validation, audit events, and transactions. Extraction runs in a separate worker so slow image processing does not block web requests.
@@ -31,11 +42,11 @@ Before any school data is used: select hosting and identity providers with the s
 
 ### Migration sequence
 
-1. Create the Next.js/Node web app and FastAPI service as separate deployable units; retain the current demo for reference until feature parity is reviewed.
-2. Add PostgreSQL models and Alembic migrations for schools, memberships, classes, students, sessions, records, audit events and upload jobs.
-3. Implement OIDC login, school-scoped API authorization, and the Next.js same-origin BFF.
-4. Move photo processing to private object storage and an asynchronous worker; preserve review-before-confirm.
-5. Add CI, container builds, secrets handling, observability, retention jobs and restore evidence.
+1. Complete independent QA/security review of the local migration and resolve findings.
+2. Design the school tenancy and authorization model; add OIDC login, memberships, class assignments and actor-bound audit records.
+3. Replace the demo schema/startup migration with versioned Alembic migrations and add schools, memberships, classes, students, sessions, records, audit events and upload jobs.
+4. Move photo processing to private object storage and a durable asynchronous worker; preserve review-before-confirm.
+5. Add CI, production container hardening, secrets handling, observability, retention jobs and backup/restore evidence.
 6. Run a synthetic-data pilot rehearsal and independent QA/security review before enabling real records.
 
 ## Capacity and scaling
@@ -68,5 +79,4 @@ Schools, memberships, class assignments, roster enrollments, attendance sessions
 - [Meta webhook setup and authentication](https://developers.facebook.com/docs/graph-api/webhooks/getting-started/)
 - [OpenAI image inputs](https://developers.openai.com/api/docs/guides/images-vision)
 - [Amazon Textract document and table best practices](https://docs.aws.amazon.com/textract/latest/dg/textract-best-practices.html)
-
 

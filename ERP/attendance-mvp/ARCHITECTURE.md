@@ -1,62 +1,50 @@
 # Attendance MVP architecture
 
-Local project location: `D:\ERP\ERP\attendance-mvp`.
+Project location: D:\ERP\ERP\attendance-mvp.
 
-## Current implementation
+## Running local stack
 
-- Browser UI: HTML, CSS, and vanilla JavaScript, served by the Python backend. It uses the Maple Grove colors `#13685D`, `#142938`, `#F3F6F6`, and `#E2F3EC`.
-- Server: Python standard library HTTP server and `urllib`, bound to loopback for local use.
-- Persistence: SQLite, with local database files ignored by Git.
-- Printed register extraction: Tesseract on PATH. It matches the expected class/date and known roster. Unclear rows remain blank.
-- Optional cloud vision: OpenAI Responses API. The server reads the API key from its environment. The browser shows a disclosure and requires an acknowledgement before sending a photo. The teacher reviews and confirms before attendance is saved.
-- Workflow: Upload a JPG/PNG, create a draft, edit any status, confirm, then view the saved session. Manual entry and editing an existing session are supported.
+- Web app: Next.js App Router, React, and TypeScript on Node.js. The landing page is at / and the teacher workflow is at /attendance.
+- Same-origin API routing: Next.js rewrites /api/* to the loopback FastAPI service.
+- API: FastAPI on Python 3.12. It preserves the current local workflow contract, validates and normalizes images, supports local Tesseract OCR, and saves only after teacher confirmation.
+- Database: PostgreSQL 18 in Docker Compose with a versioned SQL migration and a named local volume. The database is not exposed on a host port.
+- The Compose API binds to 127.0.0.1:8787. The Next.js app binds to 127.0.0.1:3000.
+- The current color palette is Maple Grove: #13685D, #142938, #F3F6F6, and #E2F3EC.
 
 ## Folder map
 
 ```text
 attendance-mvp/
 ├── backend/
-│   ├── server.py
-│   └── test_server.py
+│   ├── app.py
+│   ├── postgres_store.py
+│   ├── migrations/001_attendance.sql
+│   ├── Dockerfile
+│   └── server.py              # legacy SQLite demo
 ├── frontend/
-│   ├── app.js
-│   ├── index.html
-│   └── styles.css
-├── .gitignore
+│   ├── app/
+│   │   ├── page.tsx           # landing hero
+│   │   └── attendance/        # teacher workflow
+│   ├── next.config.ts
+│   ├── package.json
+│   └── package-lock.json
+├── compose.yaml
 ├── PRODUCTION-PLAN.md
 ├── README.md
-├── SECURITY.md
-├── Sample-Register.png
-├── Start-AI.ps1
-└── Start-Local.ps1
+└── SECURITY.md
 ```
 
-`backend/.local/attendance.sqlite3` is generated local data and must stay untracked.
+## Attendance flow
 
-## Run locally
+The browser chooses a sample roster, enters marks manually, or selects a JPEG/PNG. The API checks file size and type, decodes and re-encodes a bounded single-frame image, and sends it through local Tesseract or the optional cloud vision adapter. Extraction returns suggested rows only. The teacher edits unclear values, acknowledges the review, and confirms. PostgreSQL stores the saved session, and retries are idempotent.
 
-- `./Start-Local.ps1` starts local OCR mode.
-- `./Start-AI.ps1` starts optional OpenAI vision mode and asks for the key in hidden input.
-- Open the printed loopback URL in a browser.
+## Local verification
 
-Use fictional records for demos. Cloud vision sends the selected image to OpenAI only after the in-app disclosure is checked. Teacher confirmation is required before saving.
+- Next.js production build and TypeScript validation passed.
+- FastAPI and PostgreSQL 18 Compose services report healthy.
+- Backend integration checks exercised schema startup, readiness, manual and sample drafts, local OCR on synthetic rows, session isolation, stale drafts, concurrent confirmation, and idempotent retries.
+- Live cloud vision and handwriting accuracy remain unverified.
 
-## Current demo versus selected target
+## Production controls still required
 
-The current local app is still the HTML/CSS/vanilla JavaScript frontend plus Python standard-library server and SQLite described above. It is for fictional-data walkthroughs only. WhatsApp is not implemented and live model use is unverified.
-
-The selected production target is:
-
-- Next.js App Router with TypeScript/React, running on Node.js LTS, as the web UI and same-origin backend-for-frontend.
-- FastAPI on Python 3.12 as a separately deployed API and isolated extraction worker.
-- Managed PostgreSQL 18 with SQLAlchemy 2, Alembic migrations, school-scoped constraints and transactional audit events.
-- OIDC-based identity with server-side sessions and API token validation. Hosting and identity providers still need selection with the school.
-- Private object storage and a durable queue for photo processing; both must use school-approved retention and access policies.
-- TLS, managed secrets, redacted observability, backup/restore drills, dependency scanning, rate limits and explicit school/class authorization.
-
-This target is selected but not yet implemented in the local app. No real student information should be used until the production release gates in SECURITY.md and PRODUCTION-PLAN.md have passed and the school sponsor has approved the data flow.
-## Verification
-
-Six backend tests pass. Two synthetic printed registers were recognized locally. The provider adapter has mocked tests. Live provider accuracy and handwriting accuracy remain unverified.
-
-
+This local migration still uses one fictional roster and browser-session scope. It does not implement OIDC login, school memberships, teacher/class authorization, per-school database isolation, private object storage, durable asynchronous queues, or a production deployment. Use synthetic data only until those controls and the release gates in SECURITY.md and PRODUCTION-PLAN.md are complete.

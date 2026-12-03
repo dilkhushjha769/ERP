@@ -1,0 +1,181 @@
+.maple-landing {
+  --maple-ink: #142938;
+  --maple-muted: #475e66;
+  --maple-teal: #13685d;
+  --maple-line: #dbe7e5;
+  min-height: 100vh;
+  background: #f3f6f6;
+  color: var(--maple-ink);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.maple-landing__header,
+.maple-landing__main {
+  width: min(100% - 3rem, 1120px);
+  margin-inline: auto;
+}
+
+.maple-landing__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 20px;
+  border-bottom: 1px solid var(--maple-line);
+}
+
+.maple-landing__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+
+.maple-landing__mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  background: var(--maple-teal);
+  color: white;
+  border-radius: 11px;
+}
+
+.maple-landing__nav,
+.maple-landing__primary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+  text-decoration: none;
+  border-radius: 10px;
+}
+
+.maple-landing__nav {
+  padding-inline: 12px;
+  color: var(--maple-teal);
+}
+
+.maple-landing__nav:hover {
+  background: #e2f3ec;
+}
+
+.maple-landing__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 6vw, 90px);
+  padding-block: clamp(42px, 9vw, 130px);
+}
+
+.maple-landing__label {
+  margin: 0 0 8px;
+  color: var(--maple-teal);
+  font-size: .875rem;
+  font-weight: 700;
+}
+
+.maple-landing__intro h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 6.5vw, 5.125rem);
+  letter-spacing: -.065em;
+  line-height: 1.03;
+  text-wrap: balance;
+}
+
+.maple-landing__intro-text {
+  max-width: 31ch;
+  margin-block: 20px 26px;
+  color: var(--maple-muted);
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  line-height: 1.6;
+}
+
+.maple-landing__primary {
+  gap: 16px;
+  padding: 10px 16px;
+  background: var(--maple-teal);
+  color: white;
+}
+
+.maple-landing__primary:hover {
+  background: #104f48;
+}
+
+.maple-landing a:focus-visible {
+  outline: 3px solid #13685d;
+  outline-offset: 4px;
+}
+
+.maple-landing__preview {
+  border: 1px solid var(--maple-line);
+  border-radius: 24px;
+  background: white;
+  padding: clamp(18px, 3vw, 32px);
+  box-shadow: 0 12px 28px #1429380e;
+}
+
+.maple-landing__preview-header,
+.maple-landing__register li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.maple-landing__preview h2 {
+  margin: 0;
+  font-size: clamp(1.3rem, 3vw, 1.8rem);
+}
+
+.maple-landing__preview-tag,
+.maple-landing__register [data-status] {
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: .8125rem;
+  font-weight: 650;
+}
+
+.maple-landing__preview-tag {
+  background: #f3f6f6;
+  color: var(--maple-muted);
+}
+
+.maple-landing__register {
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.maple-landing__register li {
+  padding-block: 12px;
+  border-top: 1px solid var(--maple-line);
+  font-weight: 550;
+}
+
+.maple-landing__register [data-status="present"] {
+  color: #125849;
+  background: #e2f3ec;
+}
+
+.maple-landing__register [data-status="late"] {
+  color: #6e4a0c;
+  background: #fff2d5;
+}
+
+.maple-landing__register [data-status="absent"] {
+  color: #822d36;
+  background: #fae9eb;
+}
+
+@media (max-width: 720px) {
+  .maple-landing__header,
+  .maple-landing__main {
+    width: min(100% - 2rem, 480px);
+  }
+
+  .maple-landing__main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

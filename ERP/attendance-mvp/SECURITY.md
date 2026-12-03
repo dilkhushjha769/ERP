@@ -6,15 +6,15 @@
 
 | Release | Decision | Who signs off |
 | --- | --- | --- |
-| Local walkthrough with fictional records | Approved for a local fictional-data walkthrough based on backend checks and frontend syntax. Keep it on this computer. Browser keyboard and viewport checks remain open pending a live run. | Independent QA checks the teacher flow and Engineering confirms loopback binding. |
+| Local walkthrough with fictional records | Approved for a loopback-only fictional-data walkthrough after production build, live app/API/PostgreSQL checks, and independent synthetic end-to-end review. | Independent QA reviewed the live teacher flow; Engineering confirmed loopback binding and healthy Compose services. |
 | Live OCR, WhatsApp or real school records | Hold until the controls and verification below are complete. | Engineering provides evidence, independent QA reviews it, Product & Design and the school sponsor approve a limited pilot. |
 
 ## Local verification evidence
 
-- The independent smoke test exercised the actual HTTP handler with a browser-cookie simulation and temporary SQLite database. It passed sample-draft roster loading, unchanged saved data before confirmation, editing, confirmation, an identical retry, rejection of a stale draft, saved data after a database reopen, and separation between two browser sessions.
-- Static review confirmed that the service binds to loopback, mutation requests require a browser session and matching token, and responses send a no-store cache policy. The JavaScript syntax check and all four backend tests passed. The backend suite covers request validation, session scope, retries and mocked photo processing.
-- Photo reading is disabled by default. The opt-in provider path screens JPEG and PNG headers and dimensions before passing image bytes to the provider. Production still requires a maintained decoder, metadata stripping and isolated processing. Cloud OCR with credentials, extraction accuracy, real teacher permissions, WhatsApp and load performance remain unverified.
-- The shell could not connect to the loopback listener in this environment, so the independent backend checks used an in-memory transport that feeds the real handler. Browser use is a separate check.
+- The independent reviewer exercised the running Next.js, FastAPI and PostgreSQL stack with a synthetic register image. It verified sample draft, local OCR with two unclear rows left blank, correction to a different status, explicit confirmation, identical retry, persistence in PostgreSQL, and isolation of a second browser session.
+- The Next.js production build passed TypeScript validation. Docker Compose reported the API and database healthy; API health and frontend routes returned HTTP 200. PostgreSQL applied `001_attendance.sql`.
+- The API is bound to loopback and PostgreSQL is only on the private Compose network. Mutation requests require a browser session and matching CSRF token. Image processing uses bounded size/type checks and decode/re-encode. Cloud vision is disabled by default; when configured, the browser consent header is required and the photo disclosure must be acknowledged.
+- This review covers only fictional local data. Handwriting and broader-format accuracy, cloud-provider accuracy, authenticated teacher authorization, school separation, WhatsApp, performance at school scale, and production hosting remain unverified.
 
 ## Main security risks
 
@@ -30,10 +30,10 @@
 
 ## Review and approval procedure
 
-1. Engineering runs local checks and attaches test results. Record which features use sample data and which call a real provider.
-2. Independent QA exercises the teacher flow and the permission matrix using fictional data. Check keyboard and narrow-screen behavior. Record results and open defects by severity.
-3. Product & Design reviews accuracy with a school staff member using fictional registers. Agree on the minimum field set and handling for unreadable photos.
-4. Engineering, QA, Product & Design and the school sponsor review the evidence above. A passed local walkthrough can be shown with fictional records. Real records and WhatsApp remain disabled while any pilot control is missing.
+1. Engineering keeps the local walkthrough synthetic and records which features call external providers.
+2. Before a pilot, independent QA exercises the school/teacher permission matrix, keyboard and narrow-screen behavior with fictional data and records remaining defects by severity.
+3. Product & Design validates accuracy with school staff using approved synthetic registers and agrees on the supported register format and unreadable-photo flow.
+4. Engineering, QA, Product & Design and the school sponsor review the pilot evidence. The passed local walkthrough may be shown with fictional records; real records and WhatsApp remain disabled while any pilot control is missing.
 
 ## Reference documentation
 

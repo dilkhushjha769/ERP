@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: attendance_demo
+      POSTGRES_USER: attendance_demo
+      POSTGRES_PASSWORD: ${ATTENDANCE_POSTGRES_PASSWORD:-local-compose-demo-only}
+    volumes:
+      - attendance-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U attendance_demo -d attendance_demo"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://attendance_demo:${ATTENDANCE_POSTGRES_PASSWORD:-local-compose-demo-only}@db:5432/attendance_demo
+      ATTENDANCE_ALLOWED_HOSTS: 127.0.0.1,localhost
+      ATTENDANCE_ALLOWED_ORIGINS: http://127.0.0.1:3000
+      ATTENDANCE_LOCAL_OCR: ${ATTENDANCE_LOCAL_OCR:-1}
+      ATTENDANCE_ALLOW_VISION: ${ATTENDANCE_ALLOW_VISION:-0}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    ports:
+      - "127.0.0.1:8787:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  attendance-postgres:
