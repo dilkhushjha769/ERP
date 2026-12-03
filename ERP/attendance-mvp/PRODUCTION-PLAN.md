@@ -12,13 +12,39 @@ A teacher selects an assigned class and date, sends a photo of a completed paper
 | Production implementation | Engineering founder | Secure auth, scoped writes, retryable worker, audit trail, restore exercise, operational runbook |
 | Release approval | Both founders and school sponsor | QA approves technical gate; founders and school sponsor approve live data and support ownership |
 
-## Stack and scaling
+## Target production stack (selected 2026-12-03)
 
-The local preview uses separate HTML/CSS/JavaScript and Python processes/files, with SQLite persistence and an optional server-side vision provider. Keep one origin for browser requests. Use fictional data locally.
+The requested production target is Next.js on Node.js, FastAPI, and PostgreSQL. This is an architecture decision, not a claim that the current demo has already migrated or is ready for student records.
 
-For the pilot, use React + TypeScript (Vite), FastAPI, PostgreSQL, a managed durable queue and a separate Python OCR worker. Choose existing team infrastructure for private object storage and a queue with retry and dead-letter support. Deploy the API and worker independently. A modular monolith with one shared database keeps a two-person team’s operational load manageable. Keep the model interface provider-neutral, with a candidate comparison using school-approved synthetic fixtures; test substitutions, blank cells, handwriting and skew before deciding. Use connection pooling, bounded job concurrency, per-school rate limits and expiry. Keep image processing out of the web request path.
+- **Web and backend-for-frontend:** Next.js App Router with TypeScript and React, running on the Node.js LTS runtime. Browser code talks only to same-origin Next.js routes; it never receives database credentials or calls PostgreSQL directly.
+- **API and workers:** FastAPI on Python 3.12, packaged as a separate service. The API owns authorization, business rules, validation, audit events, and transactions. Extraction runs in a separate worker so slow image processing does not block web requests.
+- **Database:** Managed PostgreSQL 18 for the pilot, with SQLAlchemy 2 async access and Alembic migrations. Add tenant-scoped foreign keys, unique keys, indexes, transaction boundaries, and a tested backup/restore procedure. Use a connection pooler and bounded pool sizes.
+- **Identity:** OpenID Connect identity provider, with server-side web sessions and short-lived access tokens validated by FastAPI. Map the verified subject to active school memberships and class assignments in the database. Provider selection and claim mapping are a deployment decision; do not ship a permissive mock-auth mode to a live environment.
+- **Photo storage:** Private, encrypted object storage with short-lived access, bounded upload sizes, image decoding/re-encoding in an isolated worker, metadata stripping, and school-approved automatic deletion. Do not store photos in public web assets or logs.
+- **Async jobs:** A durable managed queue with retries, idempotency keys, dead-letter handling, and per-school concurrency limits. The exact provider depends on hosting choice. Attendance writes remain transactional in PostgreSQL and require teacher confirmation.
+- **Operations:** Separate web, API, and worker containers; TLS at the edge; secrets manager; structured redacted logs; metrics and alerts; dependency and image scanning; rollbackable migrations; documented incident and recovery procedures. Docker Compose is for local development, not production deployment.
+- **Integrations:** WhatsApp Business remains a later, gated integration. Validate Meta signatures on raw webhook bytes, deduplicate message IDs, pair senders to verified teacher accounts, and send an authenticated review link. A WhatsApp message or AI result never confirms attendance by itself.
 
-Data model: schools, memberships, class assignments, roster enrollments, attendance sessions, attendance records, upload jobs and attendance audit events. Key attendance sessions by school, section and date. Key records by session and student. Write confirmation and audit events in one transaction, including actor, source and before/after status. Enforce optimistic concurrency on session versions. Index school, section and date for register reads; use cursor pagination for history. Load-test simulated morning bursts at 1× and 3× measured pilot traffic. Example only: 100 teachers uploading in 10 minutes averages 10 jobs/minute, with possible bursts above that. Measure queue age, extraction latency, duplicate rate, errors and correction rate before setting SLOs.
+### Production release gates
+
+Before any school data is used: select hosting and identity providers with the school; approve data processing, retention, deletion and support access; implement school/teacher/class authorization on every operation; complete security and accessibility review; run migration, backup restore, upload-abuse and concurrency checks; measure load at the pilot's expected peak; and record school sponsor approval. Until then, use fictional data only.
+
+### Migration sequence
+
+1. Create the Next.js/Node web app and FastAPI service as separate deployable units; retain the current demo for reference until feature parity is reviewed.
+2. Add PostgreSQL models and Alembic migrations for schools, memberships, classes, students, sessions, records, audit events and upload jobs.
+3. Implement OIDC login, school-scoped API authorization, and the Next.js same-origin BFF.
+4. Move photo processing to private object storage and an asynchronous worker; preserve review-before-confirm.
+5. Add CI, container builds, secrets handling, observability, retention jobs and restore evidence.
+6. Run a synthetic-data pilot rehearsal and independent QA/security review before enabling real records.
+
+## Capacity and scaling
+
+Use connection pooling, bounded worker concurrency, queue back-pressure, per-school quotas, and cursor pagination. Load-test at 1x and 3x the measured pilot morning peak. Record upload throughput, queue age, extraction latency, confirmation latency, retry rate and correction rate. Set SLOs only after representative school traffic is measured.
+
+## Data model
+
+Schools, memberships, class assignments, roster enrollments, attendance sessions, attendance records, upload jobs and attendance audit events. Key attendance sessions by school, section and date. Key records by session and student. Commit confirmation and audit events in one transaction with actor, source and before/after status. Enforce optimistic concurrency on session versions.
 
 ## WhatsApp Business rollout
 
@@ -42,4 +68,5 @@ Data model: schools, memberships, class assignments, roster enrollments, attenda
 - [Meta webhook setup and authentication](https://developers.facebook.com/docs/graph-api/webhooks/getting-started/)
 - [OpenAI image inputs](https://developers.openai.com/api/docs/guides/images-vision)
 - [Amazon Textract document and table best practices](https://docs.aws.amazon.com/textract/latest/dg/textract-best-practices.html)
+
 
