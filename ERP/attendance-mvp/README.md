@@ -31,7 +31,7 @@ To stop the web app, press Ctrl+C in its PowerShell window. Stop the API and dat
 - API and OCR: FastAPI with Python 3.12, Pillow image validation, and Tesseract local OCR.
 - Database: PostgreSQL 18, with versioned SQL startup migrations.
 - Attendance: JPG/PNG upload, draft creation, editable attendance statuses, manual entry, teacher confirmation, and session persistence.
-- Styling: Maple Grove palette with responsive landing and attendance pages.
+- Styling: premium Maple Grove palette in evergreen, warm ivory, soft sage, and muted brass across the responsive landing and attendance pages.
 
 The legacy static and SQLite demo remains in frontend/index.html, frontend/app.js, and backend/server.py for reference. The production app uses frontend/app and backend/app.py.
 

@@ -9,7 +9,7 @@ Project location: D:\ERP\ERP\attendance-mvp.
 - API: FastAPI on Python 3.12. It preserves the current local workflow contract, validates and normalizes images, supports local Tesseract OCR, and saves only after teacher confirmation.
 - Database: PostgreSQL 18 in Docker Compose with a versioned SQL migration and a named local volume. The database is not exposed on a host port.
 - The Compose API binds to 127.0.0.1:8787. The Next.js app binds to 127.0.0.1:3000.
-- The current color palette is Maple Grove: #13685D, #142938, #F3F6F6, and #E2F3EC.
+- The premium Maple Grove palette is evergreen (#153F36, #176B5C), warm ivory (#F5F3EC, #FFFDF8), soft sage (#E8EFE8), and muted brass (#C49A5A). Status colors stay subdued and distinct for present, late, and absent.
 
 ## Folder map
 
