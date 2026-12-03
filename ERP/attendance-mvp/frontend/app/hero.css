@@ -1,0 +1,299 @@
+.maple-landing {
+  --maple-forest: #153f36;
+  --maple-forest-deep: #0f302a;
+  --maple-green: #176b5c;
+  --maple-brass: #c49a5a;
+  --maple-ink: #1b302b;
+  --maple-muted: #5c6d65;
+  --maple-canvas: #f5f3ec;
+  --maple-surface: #fffdf8;
+  --maple-soft: #e8efe8;
+  --maple-line: #dce3da;
+  min-height: 100vh;
+  overflow: hidden;
+  color: var(--maple-ink);
+  background:
+    radial-gradient(ellipse at 78% 17%, rgb(196 154 90 / 12%), transparent 27rem),
+    radial-gradient(ellipse at 18% 76%, rgb(23 107 92 / 8%), transparent 31rem),
+    var(--maple-canvas);
+  font-family: Inter, "Aptos", "Segoe UI", system-ui, sans-serif;
+}
+
+.maple-landing__header,
+.maple-landing__main {
+  width: min(100% - 3rem, 1180px);
+  margin-inline: auto;
+}
+
+.maple-landing__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-block: 20px;
+  border-bottom: 1px solid rgb(21 63 54 / 12%);
+}
+
+.maple-landing__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--maple-forest-deep);
+  font-size: .95rem;
+  font-weight: 750;
+  letter-spacing: -.02em;
+}
+
+.maple-landing__mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgb(196 154 90 / 50%);
+  border-radius: 13px;
+  color: var(--maple-forest-deep);
+  background: linear-gradient(145deg, #f4e6ca, #d6b67f);
+  box-shadow: 0 5px 14px rgb(61 47 27 / 12%);
+}
+
+.maple-landing__nav,
+.maple-landing__primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  border-radius: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.maple-landing__nav {
+  padding-inline: 16px;
+  color: var(--maple-forest);
+  border: 1px solid rgb(21 63 54 / 15%);
+  background: rgb(255 253 248 / 65%);
+}
+
+.maple-landing__nav:hover {
+  background: var(--maple-surface);
+  box-shadow: 0 5px 15px rgb(21 63 54 / 8%);
+}
+
+.maple-landing__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  align-items: center;
+  gap: clamp(40px, 7vw, 100px);
+  padding-block: clamp(68px, 10vw, 138px);
+}
+
+.maple-landing__intro {
+  max-width: 610px;
+}
+
+.maple-landing__label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 17px;
+  color: var(--maple-green);
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.maple-landing__label::before {
+  width: 22px;
+  height: 1px;
+  background: var(--maple-brass);
+  content: "";
+}
+
+.maple-landing__intro h1 {
+  max-width: 10ch;
+  margin: 0;
+  color: var(--maple-forest-deep);
+  font-size: clamp(3.25rem, 6.6vw, 5.75rem);
+  font-weight: 650;
+  letter-spacing: -.075em;
+  line-height: .99;
+  text-wrap: balance;
+}
+
+.maple-landing__intro-text {
+  max-width: 44ch;
+  margin-block: 23px 30px;
+  color: var(--maple-muted);
+  font-size: clamp(1.05rem, 1.7vw, 1.22rem);
+  line-height: 1.7;
+}
+
+.maple-landing__primary {
+  gap: 22px;
+  min-height: 52px;
+  padding: 12px 19px;
+  color: #2d2619;
+  background: linear-gradient(135deg, #d6b77e, #bd914c);
+  box-shadow: 0 8px 19px rgb(101 71 28 / 17%);
+}
+
+.maple-landing__primary span {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.maple-landing__primary:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #dfc48f, #c49a5a);
+  box-shadow: 0 12px 24px rgb(101 71 28 / 22%);
+}
+
+.maple-landing__nav:focus-visible,
+.maple-landing__primary:focus-visible {
+  outline: 3px solid var(--maple-green);
+  outline-offset: 4px;
+}
+
+.maple-landing__preview {
+  position: relative;
+  padding: 27px;
+  border: 1px solid rgb(21 63 54 / 11%);
+  border-radius: 22px;
+  background: var(--maple-surface);
+  box-shadow: 0 24px 70px rgb(29 54 44 / 13%), 0 3px 10px rgb(29 54 44 / 5%);
+}
+
+.maple-landing__preview::before {
+  position: absolute;
+  z-index: -1;
+  inset: 18px -15px -16px 18px;
+  border: 1px solid rgb(196 154 90 / 24%);
+  border-radius: 23px;
+  content: "";
+}
+
+.maple-landing__preview-header,
+.maple-landing__register li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.maple-landing__preview .maple-landing__label {
+  margin-bottom: 7px;
+  font-size: .68rem;
+  letter-spacing: .1em;
+}
+
+.maple-landing__preview h2 {
+  margin: 0;
+  color: var(--maple-forest-deep);
+  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+  letter-spacing: -.045em;
+}
+
+.maple-landing__preview-tag,
+.maple-landing__register [data-status] {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: .76rem;
+  font-weight: 700;
+}
+
+.maple-landing__preview-tag {
+  color: var(--maple-forest);
+  background: var(--maple-soft);
+}
+
+.maple-landing__register {
+  margin: 23px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.maple-landing__register li {
+  min-height: 59px;
+  padding-block: 11px;
+  border-top: 1px solid var(--maple-line);
+  color: #354840;
+  font-size: .95rem;
+  font-weight: 600;
+}
+
+.maple-landing__register [data-status="present"] {
+  color: #176342;
+  background: #e4f1e6;
+}
+
+.maple-landing__register [data-status="late"] {
+  color: #76531e;
+  background: #f7efd9;
+}
+
+.maple-landing__register [data-status="absent"] {
+  color: #8b3832;
+  background: #f7e9e4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maple-landing__nav,
+  .maple-landing__primary {
+    transition: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .maple-landing__header,
+  .maple-landing__main {
+    width: min(100% - 2rem, 560px);
+  }
+
+  .maple-landing__main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 54px;
+    padding-block: 66px 76px;
+  }
+
+  .maple-landing__intro h1 {
+    max-width: 12ch;
+  }
+}
+
+@media (max-width: 430px) {
+  .maple-landing__header {
+    padding-block: 15px;
+  }
+
+  .maple-landing__brand {
+    font-size: .83rem;
+  }
+
+  .maple-landing__mark {
+    width: 36px;
+    height: 36px;
+  }
+
+  .maple-landing__nav {
+    min-height: 42px;
+    padding-inline: 12px;
+    font-size: .88rem;
+  }
+
+  .maple-landing__main {
+    gap: 43px;
+    padding-block: 55px 62px;
+  }
+
+  .maple-landing__intro h1 {
+    font-size: clamp(3rem, 14vw, 4rem);
+  }
+
+  .maple-landing__preview {
+    padding: 21px;
+    border-radius: 18px;
+  }
+}
